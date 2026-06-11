@@ -2,6 +2,8 @@ import { useState } from 'react';
 import KeyValueTable from './components/KeyValueTable';
 import type { HeaderItem, ParamItem } from './types';
 import axios from 'axios';
+import Sidebar from './components/Sidebar';
+import Header from './components/Header'
 
 export default function App() {
 
@@ -109,22 +111,23 @@ const handleSendRequest = async () => {
 
   return (
     <div className='p-4 border-2 border-white space-y-4'>
-      <header className='flex justify-between border-2 border-white'>
-        <h1 className='px-2 text-xl font-bold'>PigeonPost</h1>
-        <button className='border-x-2 border-white px-6'>Settings</button>
+      <header className='flex justify-between border-2'>
+        <Header></Header>
       </header>
 
       <div className='flex flex-row justify-between space-x-4'>
-        <article className='w-1/4 border-2 border-white'>
-          {/* sidebar */}
+        <article className='w-1/4 border-2'>
+          <Sidebar></Sidebar>
         </article>
         
-        <section className='w-3/4 border-2 border-white p-8'>
-          <div className='border-2 border-white'>
-            <form onSubmit={(e) => { e.preventDefault(); handleSendRequest(); }}>
+        <section className='w-3/4 border-2 p-8'>
+          <div className='border-2'>
+            <form
+              className='flex flex-row justify-between'
+              onSubmit={(e) => { e.preventDefault(); handleSendRequest(); }}>
 
               <select
-                className='bg-black'
+                className='bg-black flex-1 border-x-2'
                 value={method} 
                 onChange={(e) => setMethod(e.target.value)}
               >
@@ -135,14 +138,14 @@ const handleSendRequest = async () => {
               </select>
 
               <input 
-                className='bg-black min-w-12'
+                className='bg-black flex-[8] border-x-2'
                 type="text"
                 placeholder="آدرس API را وارد کنید"
                 value={url} 
                 onChange={(e) => setURL(e.target.value)} 
               />
               
-              <button type="submit" className='border-2 border-white px-6'>
+              <button type="submit" className='border-2 px-6 flex-1'>
                 Go
               </button>
             </form>
@@ -186,14 +189,14 @@ const handleSendRequest = async () => {
           </div>
 
           {/* بخش نمایش پاسخ سرور */}
-          <div>
-              <div>
+          <div className='flex flex-col space-y-2'>
+              <div className='border-2 p-4 flex flex-col text-center'>
                 <h1>پاسخ سرور</h1>
                 <div>
                   {status}
                 </div>
               </div>
-              <div>
+              <div className='border-2 p-4 flex flex-col text-center'>
                 <h1>دیتا</h1>
                   <pre style={{ background: '#222', color: '#fff', padding: '15px', borderRadius: '5px', overflowX: 'auto' }}>
                     {JSON.stringify(response, null, 2)}
