@@ -4,6 +4,8 @@ import type { HeaderItem, ParamItem } from './types';
 import axios from 'axios';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header'
+import { ServerResponse } from './components/ServerResponse';
+import type { HistoryItem } from './types';
 
 export default function App() {
 
@@ -14,6 +16,7 @@ export default function App() {
   const [body, setBody] = useState('');
   const [status, setStatus] = useState<number>(null);
   const [response, setResponse] = useState<any>(null)
+  const [history, setHistory] = useState<HistoryItem[]>([])
 
 const handleSendRequest = async () => {
     setStatus(null);
@@ -44,6 +47,15 @@ const handleSendRequest = async () => {
 
       setStatus(result.status);
       setResponse(result.data);
+      
+      const newHistory : HistoryItem = {
+        id : crypto.randomUUID(),
+        method : method,
+        url : url,
+        timestamp : new Date().toLocaleDateString('fa-IR'),
+      }
+      
+      setHistory([...history, newHistory]);
 
     } catch (error: any) {
       if (error.response) {
@@ -117,7 +129,10 @@ const handleSendRequest = async () => {
 
       <div className='flex flex-row justify-between space-x-4'>
         <article className='w-1/4 border-2'>
-          <Sidebar></Sidebar>
+          <Sidebar
+            items={history}
+          >
+          </Sidebar>
         </article>
         
         <section className='w-3/4 border-2 p-8'>
@@ -188,22 +203,10 @@ const handleSendRequest = async () => {
             <div><strong>بدنه وارد شده:</strong> {body}</div>
           </div>
 
-          {/* بخش نمایش پاسخ سرور */}
-          <div className='flex flex-col space-y-2'>
-              <div className='border-2 p-4 flex flex-col text-center'>
-                <h1>پاسخ سرور</h1>
-                <div>
-                  {status}
-                </div>
-              </div>
-              <div className='border-2 p-4 flex flex-col text-center'>
-                <h1>دیتا</h1>
-                  <pre style={{ background: '#222', color: '#fff', padding: '15px', borderRadius: '5px', overflowX: 'auto' }}>
-                    {JSON.stringify(response, null, 2)}
-                  </pre>
-              </div>
-              
-            </div>
+          <ServerResponse
+            status={status}
+            response={response}
+          ></ServerResponse>
         </section>
       </div>
     </div>

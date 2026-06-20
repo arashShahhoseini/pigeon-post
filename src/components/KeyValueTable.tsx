@@ -19,13 +19,16 @@ export default function keyValueTable({
 }: KeyValueTableProps) {
     return (
         <>
-          <div>
-            <h1>{title}</h1>
-            <button onClick={onAdd}>{buttonText}</button>
+          <div className='border flex flex-col my-4'>
+            <div className='border flex flex-row justify-between'>
+              <h1 className="font-bold flex-[6]">{title}</h1>
+              <button className='border px-6 flex-1' onClick={onAdd}>{buttonText}</button>
+            </div>
 
             {items.map((item) => (
-              <div key={item.id}>
+              <div className='text-center' key={item.id}>
                 <input
+                  className="bg-black border"
                   type='text'
                   placeholder='key'
                   onChange={(e) => onUpdate(item, e.target.value, "key")}
@@ -33,13 +36,14 @@ export default function keyValueTable({
                 >  
                 </input>
                 <input
+                  className="bg-black border"
                   type='text'
                   placeholder='value'
                   onChange={(e) => onUpdate(item, e.target.value, "value")}
                   value={item.value}
                 >
                 </input>
-                <button onClick={() => onDelete(item)}>حذف</button>
+                <button className="border px-4" onClick={() => onDelete(item)}>حذف</button>
               </div>
             ))}
           </div>
