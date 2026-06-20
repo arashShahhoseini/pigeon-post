@@ -3,7 +3,9 @@
 @tailwind utilities;
 
 :root {
-    background-color: black;
-    color: white;
+    background-color: rgb(181, 255, 250);
+    color: #0c4a6e;
     margin: 16px;
+    border-radius: 24px;
+    font-family: system-ui, -apple-system, sans-serif;
 }

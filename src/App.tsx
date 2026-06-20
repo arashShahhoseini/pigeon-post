@@ -15,12 +15,29 @@ export default function App() {
   const [headers, setHeaders] = useState<HeaderItem[]>([]);
   const [body, setBody] = useState('');
   const [status, setStatus] = useState<number>(null);
-  const [response, setResponse] = useState<any>(null)
-  const [history, setHistory] = useState<HistoryItem[]>([])
+  const [response, setResponse] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
+  const [urlError, setUrlError] = useState('');
+
+  const [history, setHistory] = useState<HistoryItem[]>([]);
 
 const handleSendRequest = async () => {
     setStatus(null);
     setResponse(null);
+
+    const trimmedUrl = url.trim();
+    if(!trimmedUrl) {
+      setUrlError("لطفاً آدرس مقصد را برای پرواز کبوتر وارد کنید.");
+      return;
+    }
+
+    const urlPattern = /^(https?:\/\/.+\..+)/i;
+    if(!urlPattern.test(trimmedUrl)) {
+      setUrlError("نشانی نامعتبر! آدرس حتماً باید با http:// یا https:// شروع شود.");
+      return;
+    }
+
+    setLoading(true);
 
     const axiosParams: Record<string, string> = {};
     params.forEach(p => {
@@ -68,6 +85,8 @@ const handleSendRequest = async () => {
         setStatus(400);
         setResponse({ error: error.message });
       }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -122,27 +141,29 @@ const handleSendRequest = async () => {
   }
 
   return (
-    <div className='p-4 border-2 border-white space-y-4'>
-      <header className='flex justify-between border-2'>
-        <Header></Header>
+    <div className="p-6 space-y-6 bg-white/30 backdrop-blur-sm rounded-3xl shadow-2xl shadow-cyan-300/20 border border-white/60">
+      {/* هدر */}
+      <header className="flex justify-between">
+        <Header />
       </header>
 
-      <div className='flex flex-row justify-between space-x-4'>
-        <article className='w-1/4 border-2'>
-          <Sidebar
-            items={history}
-          >
-          </Sidebar>
-        </article>
+      {/* بخش اصلی: سایدبار + محتوا */}
+      <div className="flex flex-row justify-between space-x-4">
+        {/* سایدبار تاریخچه */}
+        <aside className="w-1/4">
+          <Sidebar items={history} />
+        </aside>
         
-        <section className='w-3/4 border-2 p-8'>
-          <div className='border-2'>
+        {/* بخش اصلی فرم و پاسخ */}
+        <section className="w-3/4 space-y-6">
+          {/* فرم آدرس و متد */}
+          <div className="bg-white/50 backdrop-blur-md rounded-2xl p-4 shadow-lg shadow-cyan-300/10 border border-white/70">
             <form
-              className='flex flex-row justify-between'
-              onSubmit={(e) => { e.preventDefault(); handleSendRequest(); }}>
-
+              className="flex flex-row items-center gap-2"
+              onSubmit={(e) => { e.preventDefault(); handleSendRequest(); }}
+            >
               <select
-                className='bg-black flex-1 border-x-2'
+                className="bg-white/30 backdrop-blur-sm text-sky-900 border border-white/60 rounded-xl px-4 py-2.5 flex-1 focus:outline-none focus:ring-2 focus:ring-sky-400/50 transition"
                 value={method} 
                 onChange={(e) => setMethod(e.target.value)}
               >
@@ -153,60 +174,66 @@ const handleSendRequest = async () => {
               </select>
 
               <input 
-                className='bg-black flex-[8] border-x-2'
+                className="bg-white/30 backdrop-blur-sm text-sky-900 placeholder-sky-400/60 border border-white/60 rounded-xl px-4 py-2.5 flex-[8] focus:outline-none focus:ring-2 focus:ring-sky-400/50 transition"
                 type="text"
                 placeholder="آدرس API را وارد کنید"
                 value={url} 
                 onChange={(e) => setURL(e.target.value)} 
               />
               
-              <button type="submit" className='border-2 px-6 flex-1'>
-                Go
+              <button 
+                type="submit" 
+                className="bg-sky-500 hover:bg-sky-600 text-white font-semibold px-6 py-2.5 rounded-xl shadow-lg shadow-sky-300/50 transition-all hover:scale-105 flex-1"
+              >
+                پرواز
               </button>
             </form>
           </div>
-          
-          <div>
+
+          {/* جداول پارامترها و هدرها */}
+          <div className="flex flex-row justify-between space-x-4">
             <KeyValueTable
-              title = "مدیریت پارامتر ها"
-              buttonText = "افزودن پارامتر جدید"
-              items = {params}
+              title="مدیریت پارامترها"
+              buttonText="+ افزودن پارامتر"
+              items={params}
               onAdd={addParams}
               onDelete={deleteParam}
               onUpdate={updateParam}
             />
-          </div>
-
-          <div>
             <KeyValueTable
-              title = "مدیریت هدر ها"
-              buttonText = "افزودن هدر جدید"
-              items = {headers}
+              title="مدیریت هدرها"
+              buttonText="+ افزودن هدر"
+              items={headers}
               onAdd={addHeader}
               onDelete={deleteHeader}
               onUpdate={updateHeader}
             />
           </div>
 
-          <div>
-            <h1>بدنه</h1>
+          {/* بدنه درخواست */}
+          <div className="bg-white/50 backdrop-blur-md rounded-2xl p-4 shadow-lg shadow-cyan-300/10 border border-white/70">
+            <h1 className="font-bold text-sky-900 mb-2">بدنه (Body)</h1>
             <textarea
+              className="w-full bg-white/30 backdrop-blur-sm text-sky-900 placeholder-sky-400/60 border border-white/60 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-sky-400/50 transition resize-y"
+              rows={4}
               value={body}
-              placeholder='بدنه'
-              onChange={(e) => setBody(e.target.value)}></textarea>
+              placeholder='بدنه درخواست را به صورت JSON وارد کنید'
+              onChange={(e) => setBody(e.target.value)}
+            />
           </div>
 
-          <div>
-            <h1>پیش نمایش</h1>
-            <div><strong>متد انتخاب شده:</strong> {method}</div>
-            <div><strong>آدرس وارد شده:</strong> {url}</div>
-            <div><strong>بدنه وارد شده:</strong> {body}</div>
+          {/* پیش‌نمایش */}
+          <div className="bg-white/50 backdrop-blur-md rounded-2xl p-4 shadow-lg shadow-cyan-300/10 border border-white/70">
+            <h1 className="font-bold text-sky-900 mb-2">پیش‌نمایش درخواست</h1>
+            <div className="space-y-1 text-sky-800">
+              <div><span className="font-semibold">متد:</span> {method}</div>
+              <div><span className="font-semibold">آدرس:</span> {url || '(خالی)'}</div>
+              <div><span className="font-semibold">بدنه:</span> {body || '(خالی)'}</div>
+            </div>
           </div>
 
-          <ServerResponse
-            status={status}
-            response={response}
-          ></ServerResponse>
+          {/* پاسخ سرور */}
+          <ServerResponse status={status} response={response} />
         </section>
       </div>
     </div>
